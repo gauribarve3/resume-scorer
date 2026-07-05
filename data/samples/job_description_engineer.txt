@@ -1,0 +1,11 @@
+Software Engineer (Python/FastAPI)
+
+Role Overview:
+We are looking for a Software Engineer to join our core backend engineering team. You will build high-performance microservices, design robust APIs, and work closely with our data engineering and ML teams.
+
+Requirements:
+- 3+ years of professional software development experience.
+- Strong proficiency in Python and FastAPI backend development.
+- Solid experience writing optimized SQL queries and working with relational databases like PostgreSQL.
+- Experience writing clean, maintainable code with unit tests (pytest).
+- Experience or interest in sentence embeddings and machine learning is a plus.

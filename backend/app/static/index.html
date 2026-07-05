@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeXray — AI-Powered Scorer Robustness Auditor</title>
+    <meta name="description" content="ResumeXray audits the robustness and stability of ATS scorers under meaning-preserving modifications.">
+    <!-- Google Fonts: Cabinet Grotesk / Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="20" height="20" rx="6" fill="#6366F1"/>
+                    <path d="M12 6V18M6 12H18M9 9L15 15M15 9L9 15" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>ResumeXray</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#about">About Engine</a>
+                <a href="#faqs">FAQs</a>
+            </nav>
+            <div class="nav-actions">
+                <a href="#" class="btn-text">Sign In</a>
+                <button class="btn-primary" onclick="document.getElementById('file-upload').click()">Upload My Resume</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="hero-section">
+        <div class="container hero-grid">
+            
+            <!-- Left Panel: Text & Form Upload -->
+            <div class="hero-left">
+                <div class="badge">Robustness Auditor • Phase 0, 1 & 2</div>
+                <h1 class="hero-title">Stop struggling with Resumes.<br><span class="highlight">Let AI audit the scorers.</span></h1>
+                <p class="hero-subtitle">
+                    From wording to formatting, ResumeXray measures how stable your candidate scores are under changes that shouldn't matter (synonyms, layouts, order).
+                </p>
+
+                <!-- Input Workspace Card -->
+                <div class="card workspace-card">
+                    <h3>🔍 Audit Settings</h3>
+                    
+                    <!-- File Drag/Drop Box -->
+                    <div class="file-dropzone" id="dropzone" onclick="document.getElementById('file-upload').click()">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8v8M17 16l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <p class="dropzone-text">Drag and drop your CV (PDF/DOCX/DOC) or <span class="browse-link">browse</span></p>
+                        <span class="selected-file-label" id="file-label">No file selected</span>
+                        <input type="file" id="file-upload" accept=".pdf,.docx,.doc" style="display: none;">
+                    </div>
+
+                    <!-- Job Description Text -->
+                    <div class="form-group">
+                        <label for="jd-input">Target Job Description</label>
+                        <textarea id="jd-input" rows="7" placeholder="Paste target requirements, tech stack, or full JD details here..."></textarea>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="action-buttons">
+                        <button class="btn-primary" id="btn-audit">🔒 Run Robustness Audit</button>
+                        <button class="btn-secondary" id="btn-baseline">📊 Run Baseline Match</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Interactive Visualizations -->
+            <div class="hero-right">
+                
+                <!-- Placeholder when idle -->
+                <div class="card preview-placeholder" id="placeholder-card">
+                    <div class="pulse-ring"></div>
+                    <h4>Awaiting Audit Run</h4>
+                    <p>Upload a CV and paste target JD requirements on the left to start the parser and audit diagnostics.</p>
+                </div>
+
+                <!-- Active Audit View (Hidden by default) -->
+                <div class="audit-workspace" id="audit-workspace" style="display: none;">
+                    
+                    <!-- Top section: Preview Card & Circular score -->
+                    <div class="score-summary-grid">
+                        
+                        <!-- Floating Card 1: Parsed CV preview -->
+                        <div class="card cv-preview-card">
+                            <div class="cv-header">
+                                <div class="avatar">
+                                    <span id="cv-initials">JD</span>
+                                </div>
+                                <div class="cv-title-block">
+                                    <h4 id="cv-name">Jane Doe</h4>
+                                    <p id="cv-sub">Candidate Profile</p>
+                                </div>
+                            </div>
+                            <div class="cv-body">
+                                <p class="cv-summary" id="cv-summary">*No professional summary parsed.*</p>
+                                <div class="cv-divider"></div>
+                                <div class="cv-section">
+                                    <h5>Work Experience</h5>
+                                    <ul class="cv-bullet-list" id="cv-experience-bullets">
+                                        <!-- Bullets injected dynamically -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Card 2: Score gauge (Green circle from mockup) -->
+                        <div class="card score-gauge-card">
+                            <span class="badge-action">Audit Result</span>
+                            <h4>Robustness Index</h4>
+                            <p class="gauge-explanation">Measures score stability. 100% means your score is completely stable and won't swing under synonym swaps or layout formats.</p>
+                            
+                            <div class="gauge-container">
+                                <svg class="progress-ring" width="120" height="120">
+                                    <circle class="progress-ring__background" stroke="#E2E8F0" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                    <circle class="progress-ring__circle" id="score-circle" stroke="#10B981" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                </svg>
+                                <div class="gauge-value" id="score-value">0%</div>
+                            </div>
+                            
+                            <div class="score-details-list">
+                                <div class="detail-item">
+                                    <div class="detail-row">
+                                        <span>Baseline TF-IDF Match:</span>
+                                        <span class="value-highlight" id="baseline-tfidf">0%</span>
+                                    </div>
+                                    <p class="detail-explanation">Keyword Match: Percentage of exact skill words from the job description present in your resume.</p>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-row">
+                                        <span>Baseline Embedding Match:</span>
+                                        <span class="value-highlight" id="baseline-embed">0%</span>
+                                    </div>
+                                    <p class="detail-explanation">Semantic Match: Concept alignment. How closely the actual meaning of your CV accomplishments matches the job requirements.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Action Items Panel -->
+                    <div class="card action-items-card" id="action-items-card" style="margin-bottom: 1.5rem;">
+                        <h4>💡 Resume Action Items</h4>
+                        <p class="action-desc">Add these missing key elements to qualify and raise your matching score:</p>
+                        
+                        <div class="action-gaps">
+                            <div class="gap-group">
+                                <h5>❌ Missing Key Technologies & Skills</h5>
+                                <div class="keyword-tags" id="missing-keywords-list">
+                                    <!-- Tag elements like <span>PostgreSQL</span> -->
+                                </div>
+                            </div>
+                            <div class="gap-group">
+                                <h5>⚠️ Critical Semantic / Requirement Gaps</h5>
+                                <div class="semantic-gaps-list" id="semantic-gaps-list">
+                                    <!-- Lists of low-score requirements and recommendations -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom section: AI Diagnostic Bubbles -->
+                    <div class="diagnostics-block">
+                        <h4>🔒 Robustness Diagnostics</h4>
+                        <p class="section-desc">Audit results of the scoring algorithm under meaning-preserving changes:</p>
+                        <div class="chat-stream" id="chat-stream">
+                            <!-- Injected dynamically like chat message boxes -->
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
