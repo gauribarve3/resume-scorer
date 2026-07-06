@@ -11,6 +11,11 @@ def test_health_check():
     assert response.status_code == 200
     assert response.json() == {"status": "healthy", "service": "ResumeXray"}
 
+def test_static_routes():
+    for route in ["/", "/features", "/engine", "/faqs", "/signin"]:
+        response = client.get(route)
+        assert response.status_code == 200
+
 @patch("backend.app.main.ResumeParser.parse_resume")
 def test_parse_endpoint(mock_parse_resume):
     # Mock parser output

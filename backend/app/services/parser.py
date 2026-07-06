@@ -83,14 +83,45 @@ class ResumeParser:
                         
         return "\n".join(paragraphs)
 
+    _easyocr_reader = None
+
+    @classmethod
+    def get_easyocr_reader(cls):
+        """Lazily instantiates and caches the EasyOCR Reader on CPU."""
+        if cls._easyocr_reader is None:
+            import easyocr
+            # Force CPU execution for stable, lightweight local deployment
+            cls._easyocr_reader = easyocr.Reader(['en'], gpu=False)
+        return cls._easyocr_reader
+
+    @classmethod
+    def extract_text_from_image(cls, file_bytes: bytes) -> str:
+        """Extracts text from image bytes (PNG, JPG, JPEG) using local EasyOCR."""
+        try:
+            from PIL import Image
+            import numpy as np
+            img = Image.open(io.BytesIO(file_bytes))
+            if img.mode != 'RGB':
+                img = img.convert('RGB')
+            img_np = np.array(img)
+            reader = cls.get_easyocr_reader()
+            results = reader.readtext(img_np, detail=0)
+            if results:
+                return "\n".join(results)
+        except Exception as e:
+            raise ValueError(f"OCR processing failed: {str(e)}")
+        return ""
+
     @classmethod
     def parse_resume(cls, file_bytes: bytes, file_name: str) -> ResumeData:
-        """Parses a resume from bytes (PDF or DOCX) into structured ResumeData."""
+        """Parses a resume from bytes (PDF, DOCX, or Image) into structured ResumeData."""
         file_ext = file_name.split(".")[-1].lower()
         if file_ext == "pdf":
             raw_text = cls.extract_text_from_pdf(file_bytes)
         elif file_ext in ["docx", "doc"]:
             raw_text = cls.extract_text_from_docx(file_bytes)
+        elif file_ext in ["png", "jpg", "jpeg"]:
+            raw_text = cls.extract_text_from_image(file_bytes)
         else:
             raise ValueError(f"Unsupported file format: {file_ext}")
 

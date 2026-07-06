@@ -1,6 +1,7 @@
 import os
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse
+# pyrefly: ignore [missing-import]
 from fastapi.staticfiles import StaticFiles
 from backend.app.core.schemas import ResumeData, JobDescription, ScoreBreakdown
 from backend.app.services.parser import ResumeParser
@@ -27,6 +28,26 @@ async def serve_root():
     if not os.path.exists(index_path):
         return {"message": "Welcome to ResumeXray backend. Frontend static files not found."}
     return FileResponse(index_path)
+
+@app.get("/features")
+async def serve_features():
+    """Serves the features subpage."""
+    return FileResponse(os.path.join(static_dir, "features.html"))
+
+@app.get("/engine")
+async def serve_engine():
+    """Serves the about engine subpage."""
+    return FileResponse(os.path.join(static_dir, "engine.html"))
+
+@app.get("/faqs")
+async def serve_faqs():
+    """Serves the FAQs subpage."""
+    return FileResponse(os.path.join(static_dir, "faqs.html"))
+
+@app.get("/signin")
+async def serve_signin():
+    """Serves the signin/signup page."""
+    return FileResponse(os.path.join(static_dir, "signin.html"))
 
 @app.get("/health")
 def health_check():

@@ -22,12 +22,17 @@
                 <span>ResumeXray</span>
             </div>
             <nav class="nav-links">
-                <a href="#features">Features</a>
-                <a href="#about">About Engine</a>
-                <a href="#faqs">FAQs</a>
+                <a href="/features">Features</a>
+                <a href="/engine">About Engine</a>
+                <a href="/faqs">FAQs</a>
             </nav>
+            <div class="author-badge">
+                <span>Made By Gauri Barve</span>
+                <a href="https://www.linkedin.com/in/gauri-barve/" target="_blank" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0077B5"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                <a href="https://github.com/gauribarve3" target="_blank" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="#181717"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+            </div>
             <div class="nav-actions">
-                <a href="#" class="btn-text">Sign In</a>
+                <a href="/signin" class="btn-text" id="btn-signin-nav">Sign In</a>
                 <button class="btn-primary" onclick="document.getElementById('file-upload').click()">Upload My Resume</button>
             </div>
         </div>
@@ -39,14 +44,13 @@
             
             <!-- Left Panel: Text & Form Upload -->
             <div class="hero-left">
-                <div class="badge">Robustness Auditor • Phase 0, 1 & 2</div>
                 <h1 class="hero-title">Stop struggling with Resumes.<br><span class="highlight">Let AI audit the scorers.</span></h1>
                 <p class="hero-subtitle">
                     From wording to formatting, ResumeXray measures how stable your candidate scores are under changes that shouldn't matter (synonyms, layouts, order).
                 </p>
 
                 <!-- Input Workspace Card -->
-                <div class="card workspace-card">
+                <div class="card workspace-card" id="workspace-settings">
                     <h3>🔍 Audit Settings</h3>
                     
                     <!-- File Drag/Drop Box -->
@@ -54,14 +58,23 @@
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M7 16V4M7 4L3 8M7 4L11 8M17 8v8M17 16l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
-                        <p class="dropzone-text">Drag and drop your CV (PDF/DOCX/DOC) or <span class="browse-link">browse</span></p>
+                        <p class="dropzone-text">Drag and drop your CV (PDF/DOCX/DOC/Image) or <span class="browse-link">browse</span></p>
                         <span class="selected-file-label" id="file-label">No file selected</span>
-                        <input type="file" id="file-upload" accept=".pdf,.docx,.doc" style="display: none;">
+                        <input type="file" id="file-upload" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg" style="display: none;">
                     </div>
 
                     <!-- Job Description Text -->
                     <div class="form-group">
-                        <label for="jd-input">Target Job Description</label>
+                        <div class="jd-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <label for="jd-input" style="margin-bottom: 0;">Target Job Description</label>
+                            <select id="jd-presets" style="padding: 0.35rem 0.75rem; font-family: inherit; font-size: 0.85rem; font-weight: 600; border: 1px solid #CBD5E1; border-radius: 6px; background: white; cursor: pointer; outline: none;">
+                                <option value="" disabled selected>Select a Job Template...</option>
+                                <option value="fastapi">Python / FastAPI Backend Developer</option>
+                                <option value="frontend">Frontend React Developer</option>
+                                <option value="equity">Equity Research Analyst (India)</option>
+                                <option value="custom">Custom / Paste Your Own JD...</option>
+                            </select>
+                        </div>
                         <textarea id="jd-input" rows="7" placeholder="Paste target requirements, tech stack, or full JD details here..."></textarea>
                     </div>
 
@@ -85,6 +98,16 @@
 
                 <!-- Active Audit View (Hidden by default) -->
                 <div class="audit-workspace" id="audit-workspace" style="display: none;">
+                    
+                    <div class="workspace-results-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #E2E8F0; padding-bottom: 1rem;">
+                        <h3 style="font-size: 1.35rem; font-weight: 800; color: #0F172A; margin: 0;">📊 Evaluation Report</h3>
+                        <button class="btn-secondary btn-export" id="btn-export" style="display: flex; align-items: center; padding: 0.5rem 1rem; font-size: 0.85rem;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 0.5rem;">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                            </svg>
+                            Export Report (PDF)
+                        </button>
+                    </div>
                     
                     <!-- Top section: Preview Card & Circular score -->
                     <div class="score-summary-grid">

@@ -187,7 +187,8 @@ def calculate_comprehensive_score(resume: ResumeData, jd: JobDescription) -> Sco
     # Merge details
     combined_details = {
         "tfidf_details": tfidf_result.details,
-        "embedding_details": embedding_result.details
+        "embedding_details": embedding_result.details,
+        "resume_sections": [s.model_dump() for s in resume.sections]
     }
 
     return ScoreBreakdown(

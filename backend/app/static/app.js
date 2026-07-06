@@ -37,15 +37,6 @@ function setProgress(percent) {
 }
 
 // Drag & Drop handlers
-dropzone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    dropzone.classList.add('dragover');
-});
-
-dropzone.addEventListener('dragleave', () => {
-    dropzone.classList.remove('dragover');
-});
-
 dropzone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropzone.classList.remove('dragover');
@@ -53,11 +44,11 @@ dropzone.addEventListener('drop', (e) => {
     if (e.dataTransfer.files.length > 0) {
         const file = e.dataTransfer.files[0];
         const ext = file.name.split('.').pop().toLowerCase();
-        if (ext === 'pdf' || ext === 'docx' || ext === 'doc') {
+        if (['pdf', 'docx', 'doc', 'png', 'jpg', 'jpeg'].includes(ext)) {
             fileInput.files = e.dataTransfer.files;
             handleFileSelection(file);
         } else {
-            alert('Unsupported file format. Please upload a PDF or DOCX file.');
+            alert('Unsupported file format. Please upload a PDF, DOCX, or Image (PNG/JPG/JPEG).');
         }
     }
 });
@@ -71,14 +62,83 @@ fileInput.addEventListener('change', () => {
 
 function handleFileSelection(file) {
     const ext = file.name.split('.').pop().toLowerCase();
-    if (ext !== 'pdf' && ext !== 'docx' && ext !== 'doc') {
-        alert('Unsupported file format. Please upload a PDF or DOCX file.');
+    if (!['pdf', 'docx', 'doc', 'png', 'jpg', 'jpeg'].includes(ext)) {
+        alert('Unsupported file format. Please upload a PDF, DOCX, or Image (PNG/JPG/JPEG).');
         fileInput.value = '';
         fileLabel.textContent = 'No file selected';
         return;
     }
     fileLabel.textContent = `Selected: ${file.name}`;
+
+    // Auto scroll down to settings/job description part
+    const workspaceSettings = document.getElementById('workspace-settings');
+    if (workspaceSettings) {
+        setTimeout(() => {
+            workspaceSettings.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 150);
+    }
 }
+
+// Job Description Presets
+const jdPresets = document.getElementById('jd-presets');
+const presetTexts = {
+    fastapi: `Software Engineer (Python/FastAPI)
+
+Role Overview:
+We are looking for a Software Engineer to join our core backend engineering team. You will build high-performance microservices, design robust APIs, and work closely with our data engineering and ML teams.
+
+Requirements:
+- 3+ years of professional software development experience.
+- Strong proficiency in Python and FastAPI backend development.
+- Solid experience writing optimized SQL queries and working with relational databases like PostgreSQL.
+- Experience writing clean, maintainable code with unit tests (pytest).
+- Experience or interest in sentence embeddings and machine learning is a plus.`,
+
+    frontend: `Frontend React Developer
+
+Role Overview:
+We are seeking a talented Frontend Developer to build clean, responsive, and interactive user interfaces for our SaaS platform.
+
+Requirements:
+- 2+ years of professional React.js development experience.
+- Strong understanding of JavaScript/ES6+, HTML5, and CSS3.
+- Experience with state management (Redux/Zustand) and TailwindCSS.
+- Experience writing front-end unit tests (Jest, React Testing Library).
+- Familiarity with modern build tools like Vite, Webpack, or Next.js.`,
+
+    equity: `Equity Research Analyst
+
+Role Overview:
+We are seeking an experienced equity research analyst to join our team at [Company X].
+
+As an equity research analyst, your role is pivotal in providing insightful and actionable investment research to our firm. You will conduct thorough research, analyse financial data and provide actionable investment recommendations. The ideal candidate is a detail-oriented professional with strong analytical skills, a passion for economics, and a keen understanding of financial market dynamics in India.
+
+Required skills and qualifications
+- Bachelor’s degree in Finance, Economics, Accounting or a related field.
+- Demonstrable experience as an Equity Research Analyst, Financial Analyst or similar role with a minimum of 3 years in equity research or investment analysis.
+- Strong understanding of financial markets, investment strategies and valuation methodologies in the Indian context.
+- Excellent analytical and quantitative skills, with the ability to interpret complex data.
+- Proficiency in financial modelling, valuation techniques and equity research tools (e.g., Bloomberg, FactSet).
+- Advanced knowledge of MS Excel and other commonly used financial software.
+- Strong written and verbal communication skills, with the ability to present complex information clearly and concisely.`
+};
+
+jdPresets.addEventListener('change', (e) => {
+    const selected = e.target.value;
+    if (selected === 'custom') {
+        jdInput.value = '';
+        jdInput.placeholder = "Paste your custom job description requirements, tech stack, or responsibilities here...";
+        jdInput.focus();
+    } else if (presetTexts[selected]) {
+        jdInput.value = presetTexts[selected];
+    }
+});
+
+// Export PDF / Print Handler
+const btnExport = document.getElementById('btn-export');
+btnExport.addEventListener('click', () => {
+    window.print();
+});
 
 // Event Listeners for actions
 btnBaseline.addEventListener('click', () => runAction('baseline'));
@@ -167,18 +227,13 @@ function renderBaseline(data, filename) {
     baselineTfidf.textContent = `${Math.round(data.tfidf_score * 100)}%`;
     baselineEmbed.textContent = `${Math.round(semScore)}%`;
 
-    // 3. Render CV initials & name
-    cvName.textContent = filename.split('.')[0].replace(/_/g, ' ').replace(/-/g, ' ');
-    cvInitials.textContent = cvName.textContent.charAt(0).toUpperCase();
+    // 3. Render CV Section Content Preview
+    renderCVPreview(data.details, filename);
 
-    // 4. Render placeholders for sections
-    cvSummary.textContent = "Baseline score calculated. Rerunning with full audit is recommended for robustness details.";
-    cvExperienceBullets.innerHTML = '<li>Baseline match completed. Run a Full Robustness Audit to inspect positioning sensitivity, keyword stuffing resistance, and formatting stability.</li>';
-
-    // 5. Render Action Items
+    // 4. Render Action Items
     renderActionItems(data.details);
 
-    // 6. Render default notice in chat stream
+    // 5. Render default notice in chat stream
     chatStream.innerHTML = `
         <div class="chat-bubble pass">
             <div class="chat-icon">✅</div>
@@ -210,22 +265,13 @@ function renderAudit(data, filename) {
     baselineTfidf.textContent = `${Math.round(baseline.tfidf_score * 100)}%`;
     baselineEmbed.textContent = `${Math.round(baseline.embedding_score * 100)}%`;
 
-    // 2. Render CV initials & name
-    cvName.textContent = filename.split('.')[0].replace(/_/g, ' ').replace(/-/g, ' ');
-    cvInitials.textContent = cvName.textContent.charAt(0).toUpperCase();
-    cvSummary.textContent = "Structured CV audit completed. Showing sensitivity analysis breakdown under meaning-preserving variations.";
+    // 2. Render CV Section Content Preview
+    renderCVPreview(baseline.details, filename);
 
-    // 3. Render sample bullets (simulate dynamic rendering of work experience)
-    cvExperienceBullets.innerHTML = `
-        <li>Baseline Concept Matching: ${Math.round(baseline.embedding_score * 100)}%</li>
-        <li>Sensitivity Swings: ${Math.round(avgSwing * 100)}% deviation observed</li>
-        <li>Audited Scenarios: ${swings.length} categories tested</li>
-    `;
-
-    // 4. Render Action Items
+    // 3. Render Action Items
     renderActionItems(baseline.details);
 
-    // 5. Render Diagnostics Chat Bubbles
+    // 4. Render Diagnostics Chat Bubbles
     chatStream.innerHTML = '';
     diagnostics.forEach(diag => {
         const bubble = document.createElement('div');
@@ -245,6 +291,84 @@ function renderAudit(data, filename) {
         `;
         chatStream.appendChild(bubble);
     });
+}
+
+function renderCVPreview(details, filename) {
+    if (!details || !details.resume_sections) {
+        cvName.textContent = filename.split('.')[0].replace(/_/g, ' ').replace(/-/g, ' ');
+        cvInitials.textContent = cvName.textContent.charAt(0).toUpperCase();
+        cvSummary.textContent = "Structured CV audit completed. Showing sensitivity analysis breakdown under meaning-preserving variations.";
+        cvExperienceBullets.innerHTML = '<li>Work Experience sections parsed successfully. Ready for evaluation.</li>';
+        return;
+    }
+
+    const sections = details.resume_sections;
+
+    // Set initials & name
+    cvName.textContent = filename.split('.')[0].replace(/_/g, ' ').replace(/-/g, ' ');
+    cvInitials.textContent = cvName.textContent.charAt(0).toUpperCase();
+
+    // 1. Find Summary / Profile Section
+    const summarySec = sections.find(s => {
+        const title = s.title.toLowerCase();
+        return title.includes('summary') || title.includes('profile') || title.includes('about') || title.includes('objective');
+    });
+
+    if (summarySec && summarySec.content.length > 0) {
+        cvSummary.textContent = summarySec.content.join(' ');
+    } else {
+        cvSummary.textContent = "Parsed professional profile. Core sections mapped and audited successfully.";
+    }
+
+    // 2. Find Experience / Work / Projects Section
+    let expSec = sections.find(s => {
+        const title = s.title.toLowerCase();
+        return title.includes('experience') || title.includes('work') || title.includes('employment') || title.includes('history');
+    });
+
+    if (!expSec) {
+        expSec = sections.find(s => s.title.toLowerCase().includes('projects'));
+    }
+    if (!expSec) {
+        expSec = sections.find(s => s.title.toLowerCase().includes('skills'));
+    }
+
+    cvExperienceBullets.innerHTML = '';
+    if (expSec && expSec.content.length > 0) {
+        // Render up to first 4 parsed bullet points
+        expSec.content.slice(0, 4).forEach(bullet => {
+            const li = document.createElement('li');
+            li.textContent = bullet;
+            cvExperienceBullets.appendChild(li);
+        });
+    } else {
+        // Fallback: list the sections we found
+        const titlesList = sections.map(s => s.title).join(', ');
+        const li = document.createElement('li');
+        li.textContent = `Sections Extracted: ${titlesList}`;
+        cvExperienceBullets.appendChild(li);
+    }
+}
+
+function getKeywordClass(kw) {
+    kw = kw.toLowerCase().trim();
+    // Databases/SQL
+    if (/sql|postgres|mysql|db|mongo|redis|query|database|nosql|factset|bloomberg|reuters/.test(kw)) {
+        return 'tag-db';
+    }
+    // Languages
+    if (/python|javascript|js|java|cpp|c\#|html|css|typescript|ts|ruby|php|golang|go|rust|english|multilingual/.test(kw)) {
+        return 'tag-lang';
+    }
+    // Frameworks
+    if (/fastapi|react|django|node|express|vue|angular|flask|bootstrap|tailwind|nextjs|spring/.test(kw)) {
+        return 'tag-framework';
+    }
+    // Cloud/DevOps/Tools/Finance
+    if (/aws|docker|kubernetes|k8s|gcp|azure|git|cicd|jenkins|cloud|linux|excel|valuation|modelling|cfa/.test(kw)) {
+        return 'tag-cloud';
+    }
+    return '';
 }
 
 function renderActionItems(details) {
@@ -281,10 +405,16 @@ function renderActionItems(details) {
     
     missingKeywordsList.innerHTML = '';
     if (missingKeywords.length > 0) {
-        // Take up to 10 keywords
-        missingKeywords.slice(0, 10).forEach(kw => {
+        // Take up to 12 keywords and color code
+        missingKeywords.slice(0, 12).forEach(kw => {
             const span = document.createElement('span');
             span.textContent = kw;
+            
+            const categoryClass = getKeywordClass(kw);
+            if (categoryClass) {
+                span.classList.add(categoryClass);
+            }
+            
             missingKeywordsList.appendChild(span);
         });
     } else {
@@ -307,13 +437,15 @@ function renderActionItems(details) {
             const reqText = match.requirement.toLowerCase();
             
             if (reqText.includes('year') || reqText.includes('experience')) {
-                suggestion = "Specify your years of hands-on experience or duration of full-stack projects in your summary or education credentials.";
+                suggestion = "Specify your years of hands-on experience or duration of related projects in your summary or education credentials.";
             } else if (reqText.includes('python') || reqText.includes('fastapi') || reqText.includes('backend')) {
-                suggestion = "List backend frameworks (like FastAPI) in your skills and add a project description showing you built microservices.";
+                suggestion = "List backend frameworks (like FastAPI) in your skills and add a project description showing you built backend APIs.";
             } else if (reqText.includes('sql') || reqText.includes('database') || reqText.includes('postgres')) {
-                suggestion = "Mention relational database design, query optimization, or database management in your project or experience details.";
-            } else if (reqText.includes('ml') || reqText.includes('machine learning') || reqText.includes('embedding')) {
-                suggestion = "Describe any machine learning or semantic vector search tools you have experimented with, such as HuggingFace, sentence-transformers, or PyTorch.";
+                suggestion = "Mention database design, query optimization, or database management in your project or experience details.";
+            } else if (reqText.includes('excel') || reqText.includes('valuation') || reqText.includes('modelling')) {
+                suggestion = "Clearly highlight financial modeling skills, DCF valuation, or advanced MS Excel project achievements in your CV.";
+            } else if (reqText.includes('cfa') || reqText.includes('finance') || reqText.includes('bloomberg') || reqText.includes('factset') || reqText.includes('reuters')) {
+                suggestion = "Describe experience or certifications in finance (e.g. CFA progress) and reference key terminals (Bloomberg, FactSet) used.";
             }
 
             div.innerHTML = `
@@ -326,3 +458,5 @@ function renderActionItems(details) {
         semanticGapsList.innerHTML = '<p style="font-size:0.85rem;color:var(--text-secondary);">Your resume has strong semantic coverage for all JD requirements!</p>';
     }
 }
+
+// Sign In / Create Account modal logic removed (auth now handles redirection to standalone /signin page)

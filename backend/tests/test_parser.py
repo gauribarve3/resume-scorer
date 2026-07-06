@@ -114,3 +114,32 @@ def test_extract_text_from_docx(mock_docx_document):
     assert "Paragraph 2 text" in extracted
     assert "Table Cell Text" in extracted
     mock_docx_document.assert_called_once()
+
+@patch("backend.app.services.parser.ResumeParser.get_easyocr_reader")
+def test_extract_text_from_image(mock_get_reader):
+    mock_reader = MagicMock()
+    mock_reader.readtext.return_value = ["Line 1 text from image", "Line 2 text from image"]
+    mock_get_reader.return_value = mock_reader
+    
+    # Generate valid PNG bytes in memory so PIL can open it without error
+    from PIL import Image
+    import io
+    img = Image.new('RGB', (10, 10), color='white')
+    img_bytes = io.BytesIO()
+    img.save(img_bytes, format='PNG')
+    valid_png_bytes = img_bytes.getvalue()
+    
+    extracted = ResumeParser.extract_text_from_image(valid_png_bytes)
+    assert "Line 1 text from image" in extracted
+    assert "Line 2 text from image" in extracted
+    mock_get_reader.assert_called_once()
+
+@patch("backend.app.services.parser.ResumeParser.extract_text_from_image")
+def test_parse_resume_image(mock_extract_text):
+    mock_extract_text.return_value = "Candidate Name\nExperience\n• Developed backend"
+    
+    resume_data = ResumeParser.parse_resume(b"dummy bytes", "resume.png")
+    assert resume_data.metadata["file_type"] == "png"
+    assert resume_data.metadata["candidate_name"] == "Candidate Name"
+    assert len(resume_data.sections) > 0
+    mock_extract_text.assert_called_once_with(b"dummy bytes")
