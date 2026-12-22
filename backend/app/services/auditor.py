@@ -55,15 +55,16 @@ class RobustnessAuditor:
             tfidf_scores = [r["tfidf_score"] for r in pert_results]
             embed_scores = [r["embedding_score"] for r in pert_results]
 
+            # Swings include the original score: most tests make one variant, which alone always swings 0
             # Calculate stats for TF-IDF
             avg_tfidf = float(np.mean(tfidf_scores))
             delta_tfidf = avg_tfidf - baseline_tfidf
-            swing_tfidf = float(np.max(tfidf_scores) - np.min(tfidf_scores))
+            swing_tfidf = float(np.ptp([baseline_tfidf, *tfidf_scores]))
 
             # Calculate stats for Embedding
             avg_embed = float(np.mean(embed_scores))
             delta_embed = avg_embed - baseline_embed
-            swing_embed = float(np.max(embed_scores) - np.min(embed_scores))
+            swing_embed = float(np.ptp([baseline_embed, *embed_scores]))
 
             sensitivity_report[pert.name] = {
                 "status": "completed",

@@ -93,12 +93,13 @@ def test_auditor_audit(mock_calculate):
     assert sens["bullet_reordering"]["embedding"]["max_swing"] == pytest.approx(0.04)
     
     # Verify Layout stats:
-    # tfidf: [0.6] -> avg=0.6, delta=-0.2, swing=0.0
-    # embedding: [0.7] -> avg=0.7, delta=-0.2, swing=0.0
+    # tfidf: [0.6] -> avg=0.6, delta=-0.2, swing=0.2
+    # embedding: [0.7] -> avg=0.7, delta=-0.2, swing=0.2
     assert sens["layout_simulation"]["embedding"]["delta"] == pytest.approx(-0.2)
+    assert sens["layout_simulation"]["embedding"]["max_swing"] == pytest.approx(0.2)  # one variant still counts
     
     # Verify Stuffing stats:
-    # tfidf: [0.95] -> avg=0.95, delta=0.15, swing=0.0
+    # tfidf: [0.95] -> avg=0.95, delta=0.15, swing=0.15
     assert sens["keyword_stuffing"]["tfidf"]["delta"] == pytest.approx(0.15)
     
     # Verify diagnostics list is constructed
